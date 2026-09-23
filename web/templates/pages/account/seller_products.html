@@ -57,13 +57,33 @@
                             </div>
                         </td>
                         <td>{{.Category}}</td>
-                        <td style="font-weight: 600; color: var(--primary);">{{.Price}}</td>
+                        <td style="font-weight: 600; color: var(--primary);">
+                            <div class="quick-edit-wrapper" style="display: flex; align-items: center; gap: 8px;">
+                                <span class="display-val">{{.Price}}</span>
+                                <input type="text" class="edit-input form-input" value="{{.Price}}" style="display: none; width: 100px; padding: 4px 8px; font-size: 0.875rem;">
+                                <button class="btn-edit-trigger" style="color: var(--text-muted); cursor: pointer; border: none; background: transparent;"><i class="ph ph-pencil-simple"></i></button>
+                                <div class="edit-actions" style="display: none; gap: 4px;">
+                                    <button class="btn-save" style="color: #10B981; cursor: pointer; border: none; background: transparent;"><i class="ph-fill ph-check-circle"></i></button>
+                                    <button class="btn-cancel" style="color: #EF4444; cursor: pointer; border: none; background: transparent;"><i class="ph-fill ph-x-circle"></i></button>
+                                </div>
+                            </div>
+                        </td>
                         <td>
-                            {{if eq .Stock 0}}
-                                <span style="color: #EF4444; font-weight: 600;">Hết hàng</span>
-                            {{else}}
-                                {{.Stock}}
-                            {{end}}
+                            <div class="quick-edit-wrapper" style="display: flex; align-items: center; gap: 8px;">
+                                <span class="display-val">
+                                    {{if eq .Stock 0}}
+                                        <span style="color: #EF4444; font-weight: 600;">Hết hàng</span>
+                                    {{else}}
+                                        {{.Stock}}
+                                    {{end}}
+                                </span>
+                                <input type="number" class="edit-input form-input" value="{{.Stock}}" style="display: none; width: 70px; padding: 4px 8px; font-size: 0.875rem;">
+                                <button class="btn-edit-trigger" style="color: var(--text-muted); cursor: pointer; border: none; background: transparent;"><i class="ph ph-pencil-simple"></i></button>
+                                <div class="edit-actions" style="display: none; gap: 4px;">
+                                    <button class="btn-save" style="color: #10B981; cursor: pointer; border: none; background: transparent;"><i class="ph-fill ph-check-circle"></i></button>
+                                    <button class="btn-cancel" style="color: #EF4444; cursor: pointer; border: none; background: transparent;"><i class="ph-fill ph-x-circle"></i></button>
+                                </div>
+                            </div>
                         </td>
                         <td>
                             <div class="flex gap-2">
@@ -88,4 +108,51 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.btn-edit-trigger').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const wrapper = this.closest('.quick-edit-wrapper');
+                wrapper.querySelector('.display-val').style.display = 'none';
+                this.style.display = 'none';
+                wrapper.querySelector('.edit-input').style.display = 'block';
+                wrapper.querySelector('.edit-actions').style.display = 'flex';
+                wrapper.querySelector('.edit-input').focus();
+            });
+        });
+
+        document.querySelectorAll('.btn-cancel').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const wrapper = this.closest('.quick-edit-wrapper');
+                wrapper.querySelector('.display-val').style.display = 'block';
+                wrapper.querySelector('.btn-edit-trigger').style.display = 'block';
+                wrapper.querySelector('.edit-input').style.display = 'none';
+                wrapper.querySelector('.edit-actions').style.display = 'none';
+            });
+        });
+
+        document.querySelectorAll('.btn-save').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const wrapper = this.closest('.quick-edit-wrapper');
+                const inputVal = wrapper.querySelector('.edit-input').value;
+                // Update display (Mock update)
+                const displayEl = wrapper.querySelector('.display-val');
+                if(inputVal === "0") {
+                    displayEl.innerHTML = '<span style="color: #EF4444; font-weight: 600;">Hết hàng</span>';
+                } else {
+                    displayEl.textContent = inputVal; // for simplicity, assuming no specific currency format needed here or input includes it
+                }
+                
+                // Toggle UI back
+                displayEl.style.display = 'block';
+                wrapper.querySelector('.btn-edit-trigger').style.display = 'block';
+                wrapper.querySelector('.edit-input').style.display = 'none';
+                wrapper.querySelector('.edit-actions').style.display = 'none';
+                
+                // In a real app, call API here
+            });
+        });
+    });
+</script>
 {{end}}

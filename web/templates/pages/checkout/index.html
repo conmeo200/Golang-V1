@@ -1,130 +1,323 @@
 {{define "content"}}
+<style>
+    /* Checkout Wizard Styles */
+    .stepper {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 40px;
+        position: relative;
+    }
+    .stepper::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--border);
+        z-index: 1;
+    }
+    .step-item {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        width: 33.33%;
+    }
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+        font-weight: 700;
+        color: var(--text-muted);
+        transition: all 0.3s ease;
+    }
+    .step-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        transition: all 0.3s ease;
+    }
+    .step-item.active .step-circle {
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+    .step-item.active .step-label {
+        color: var(--text-dark);
+    }
+    .step-item.completed .step-circle {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+    .step-item.completed .step-label {
+        color: var(--text-dark);
+    }
+
+    .wizard-step {
+        display: none;
+        animation: fadeIn 0.4s ease forwards;
+    }
+    .wizard-step.active {
+        display: block;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Radio Cards */
+    .radio-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: white;
+    }
+    .radio-card:has(input[type="radio"]:checked) {
+        border-color: var(--primary);
+        background: rgba(79, 70, 229, 0.02);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.05);
+    }
+    .payment-details {
+        display: none;
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px dashed var(--border);
+    }
+    .radio-card:has(input[type="radio"]:checked) .payment-details {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+    /* 3DS Modal */
+    .modal-backdrop {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+    .modal-3ds {
+        background: white;
+        border-radius: var(--radius-lg);
+        width: 100%;
+        max-width: 450px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+        animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes scaleIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    .bank-header {
+        background: #f8fafc;
+        padding: 24px;
+        text-align: center;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    /* Input formatting */
+    .card-input {
+        letter-spacing: 2px;
+        font-family: monospace;
+        font-size: 1rem;
+    }
+</style>
+
 <div class="container">
-    <h1 style="font-size: 2rem; font-weight: 700; margin-top: 40px; margin-bottom: 32px;">Thanh toán an toàn</h1>
+    <h1 style="font-size: 2rem; font-weight: 700; margin-top: 40px; margin-bottom: 40px; text-align: center;">Thanh toán an toàn</h1>
+
+    <div class="stepper">
+        <div class="step-item active" id="indicator-step-1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Thông tin giao hàng</div>
+        </div>
+        <div class="step-item" id="indicator-step-2">
+            <div class="step-circle">2</div>
+            <div class="step-label">Phương thức thanh toán</div>
+        </div>
+        <div class="step-item" id="indicator-step-3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Xác nhận</div>
+        </div>
+    </div>
 
     <div class="cart-layout">
-        <!-- Form Checkout -->
         <div class="checkout-form">
-            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
-                <i class="ph ph-map-pin" style="color: var(--primary);"></i> Thông tin giao hàng
-            </h2>
-            
-            <div class="grid grid-cols-2 gap-4">
-                <div class="form-group">
-                    <label class="form-label">Họ và tên</label>
-                    <input type="text" class="form-input" placeholder="Nhập họ và tên">
+            <!-- ===================== STEP 1: SHIPPING ===================== -->
+            <div id="step-1" class="wizard-step active">
+                <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+                    <i class="ph ph-map-pin" style="color: var(--primary);"></i> Thông tin giao hàng
+                </h2>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">Họ và tên</label>
+                        <input type="text" class="form-input" placeholder="Nhập họ và tên" id="ship-name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="tel" class="form-input" placeholder="Nhập số điện thoại" id="ship-phone">
+                    </div>
                 </div>
+
                 <div class="form-group">
-                    <label class="form-label">Số điện thoại</label>
-                    <input type="tel" class="form-input" placeholder="Nhập số điện thoại">
+                    <label class="form-label">Địa chỉ chi tiết</label>
+                    <input type="text" class="form-input" placeholder="Số nhà, Tên đường, Phường/Xã" id="ship-address">
                 </div>
-            </div>
 
-            <div class="form-group">
-                <label class="form-label">Địa chỉ chi tiết</label>
-                <input type="text" class="form-input" placeholder="Số nhà, Tên đường, Phường/Xã">
-            </div>
+                <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 32px;">
+                    <i class="ph ph-truck" style="color: var(--primary);"></i> Đơn vị vận chuyển
+                </h2>
 
-            <div class="grid grid-cols-2 gap-4 mb-8">
-                <div class="form-group">
-                    <label class="form-label">Quận/Huyện</label>
-                    <input type="text" class="form-input" placeholder="Nhập Quận/Huyện">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Tỉnh/Thành phố</label>
-                    <input type="text" class="form-input" placeholder="Nhập Tỉnh/Thành phố">
-                </div>
-            </div>
-
-            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 32px;">
-                <i class="ph ph-truck" style="color: var(--primary);"></i> Đơn vị vận chuyển
-            </h2>
-
-            <style>
-                .radio-label {
-                    border: 1px solid var(--border);
-                    background: white;
-                    transition: all 0.2s ease;
-                }
-                .radio-label:has(input[type="radio"]:checked) {
-                    border-color: var(--primary);
-                    background: rgba(79, 70, 229, 0.05);
-                }
-                .radio-label:has(input[type="radio"]:checked) .title-text {
-                    font-weight: 600;
-                }
-                .radio-label:has(input[type="radio"]:checked) i.ph {
-                    color: var(--primary) !important;
-                }
-            </style>
-
-            <div class="form-group mb-8">
-                <label class="radio-label" style="display: flex; gap: 16px; padding: 16px; border-radius: var(--radius-md); cursor: pointer; margin-bottom: 12px; align-items: flex-start;">
-                    <input type="radio" name="shipping" value="30000" checked style="width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; margin-top: 2px;">
-                    <div style="flex-grow: 1; width: 100%;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
-                            <div class="title-text" style="font-weight: 500; line-height: 1.4;">Giao Hàng Nhanh (GHN)</div>
-                            <div style="font-weight: 700; color: var(--primary); white-space: nowrap; line-height: 1.4;">30.000đ</div>
+                <label class="radio-card" style="display: flex; gap: 16px; align-items: flex-start;">
+                    <input type="radio" name="shipping" value="30000" checked style="width: 20px; height: 20px; accent-color: var(--primary); margin-top: 2px;">
+                    <div style="flex-grow: 1;">
+                        <div class="flex justify-between items-start">
+                            <div style="font-weight: 600;">Giao Hàng Nhanh (GHN)</div>
+                            <div style="font-weight: 700; color: var(--primary);">30.000đ</div>
                         </div>
                         <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 4px;">Nhận hàng vào 12 Th07 - 14 Th07</div>
                     </div>
                 </label>
 
-                <label class="radio-label" style="display: flex; gap: 16px; padding: 16px; border-radius: var(--radius-md); cursor: pointer; margin-bottom: 12px; align-items: flex-start;">
-                    <input type="radio" name="shipping" value="25000" style="width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; margin-top: 2px;">
-                    <div style="flex-grow: 1; width: 100%;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
-                            <div class="title-text" style="font-weight: 500; line-height: 1.4;">Viettel Post</div>
-                            <div style="font-weight: 600; white-space: nowrap; line-height: 1.4;">25.000đ</div>
-                        </div>
-                        <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 4px;">Nhận hàng vào 13 Th07 - 15 Th07</div>
-                    </div>
-                </label>
-
-                <label class="radio-label" style="display: flex; gap: 16px; padding: 16px; border-radius: var(--radius-md); cursor: pointer; margin-bottom: 12px; align-items: flex-start;">
-                    <input type="radio" name="shipping" value="55000" style="width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; margin-top: 2px;">
-                    <div style="flex-grow: 1; width: 100%;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
-                            <div class="title-text" style="font-weight: 500; line-height: 1.4;">Hỏa tốc (GrabExpress)</div>
-                            <div style="font-weight: 600; white-space: nowrap; line-height: 1.4;">55.000đ</div>
+                <label class="radio-card" style="display: flex; gap: 16px; align-items: flex-start;">
+                    <input type="radio" name="shipping" value="55000" style="width: 20px; height: 20px; accent-color: var(--primary); margin-top: 2px;">
+                    <div style="flex-grow: 1;">
+                        <div class="flex justify-between items-start">
+                            <div style="font-weight: 600;">Hỏa tốc (GrabExpress)</div>
+                            <div style="font-weight: 700; color: var(--primary);">55.000đ</div>
                         </div>
                         <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 4px;">Nhận hàng trong 2 giờ</div>
                     </div>
                 </label>
+
+                <button type="button" class="btn btn-primary w-full mt-6" style="padding: 16px; font-size: 1.125rem;" onclick="nextStep(2)">Tiếp tục đến Phương thức thanh toán</button>
             </div>
 
-            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 32px;">
-                <i class="ph ph-credit-card" style="color: var(--primary);"></i> Phương thức thanh toán
-            </h2>
-
-            <div class="form-group">
-                <label class="radio-label flex items-center gap-4" style="padding: 16px; border-radius: var(--radius-md); cursor: pointer; margin-bottom: 12px;">
-                    <input type="radio" name="payment" checked style="width: 20px; height: 20px; accent-color: var(--primary);">
-                    <div class="flex items-center gap-2">
-                        <i class="ph ph-money" style="font-size: 1.5rem; color: var(--text-muted);"></i>
-                        <span class="title-text" style="font-weight: 500;">Thanh toán khi nhận hàng (COD)</span>
+            <!-- ===================== STEP 2: PAYMENT METHOD ===================== -->
+            <div id="step-2" class="wizard-step">
+                <div id="fomo-banner" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; font-weight: 500;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <i class="ph ph-clock" style="font-size: 1.25rem;"></i> Giỏ hàng đang được giữ chỗ
                     </div>
-                </label>
+                    <div style="font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums;" id="fomo-timer">15:00</div>
+                </div>
 
-                <label class="radio-label flex items-center gap-4" style="padding: 16px; border-radius: var(--radius-md); cursor: pointer; margin-bottom: 12px;">
-                    <input type="radio" name="payment" style="width: 20px; height: 20px; accent-color: var(--primary);">
-                    <div class="flex items-center gap-2">
-                        <i class="ph ph-credit-card" style="font-size: 1.5rem; color: var(--text-muted);"></i>
-                        <span class="title-text" style="font-weight: 500;">Thẻ Tín dụng/Ghi nợ</span>
-                    </div>
-                </label>
+                <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+                    <i class="ph ph-credit-card" style="color: var(--primary);"></i> Chọn Phương thức thanh toán
+                </h2>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 24px;">Giao dịch được mã hóa an toàn qua cổng thanh toán đối tác.</p>
 
-                <label class="radio-label flex items-center gap-4" style="padding: 16px; border-radius: var(--radius-md); cursor: pointer; margin-bottom: 12px;">
-                    <input type="radio" name="payment" style="width: 20px; height: 20px; accent-color: var(--primary);">
-                    <div class="flex items-center gap-2">
-                        <img src="https://vnpay.vn/assets/images/logo-icon/logo-primary.svg" alt="VNPAY" style="height: 24px;">
-                        <span class="title-text" style="font-weight: 500;">Ví điện tử VNPAY</span>
+                <!-- 1. Credit Card (3DS) -->
+                <div class="radio-card block">
+                    <label class="flex items-center gap-4" style="cursor: pointer; margin: -16px; padding: 16px; display: flex; width: calc(100% + 32px);">
+                        <input type="radio" name="payment_method" value="credit_card" checked style="width: 20px; height: 20px; accent-color: var(--primary);">
+                        <i class="ph ph-credit-card" style="font-size: 1.5rem; color: #4F46E5;"></i>
+                        <span style="font-weight: 600;">Thẻ Tín dụng / Ghi nợ (Visa, Mastercard, JCB)</span>
+                    </label>
+                    <div class="payment-details">
+                        <div class="form-group">
+                            <label class="form-label flex justify-between">Số thẻ <span id="cc-brand" style="font-weight: 600; color: #4F46E5;"></span></label>
+                            <div style="position: relative;">
+                                <input type="text" class="form-input card-input" placeholder="0000 0000 0000 0000" maxlength="19" id="cc-number" style="padding-right: 40px; font-size: 1.125rem;">
+                                <i class="ph ph-credit-card" id="cc-icon" style="position: absolute; right: 12px; top: 12px; font-size: 1.5rem; color: var(--text-muted); transition: all 0.3s;"></i>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label class="form-label">Ngày hết hạn</label>
+                                <input type="text" class="form-input" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Mã CVV</label>
+                                <input type="password" class="form-input" placeholder="•••" maxlength="3">
+                            </div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; margin-top: 8px;">
+                            <i class="ph ph-lock-key"></i> Thanh toán này được bảo mật bằng công nghệ 3D Secure
+                        </p>
                     </div>
-                </label>
+                </div>
+
+                <!-- 2. Direct Debit -->
+                <div class="radio-card block">
+                    <label class="flex items-center gap-4" style="cursor: pointer; margin: -16px; padding: 16px; display: flex; width: calc(100% + 32px);">
+                        <input type="radio" name="payment_method" value="direct_debit" style="width: 20px; height: 20px; accent-color: var(--primary);">
+                        <i class="ph ph-bank" style="font-size: 1.5rem; color: #10B981;"></i>
+                        <span style="font-weight: 600;">Trích nợ tự động (Direct Debit)</span>
+                    </label>
+                    <div class="payment-details">
+                        <div class="form-group">
+                            <label class="form-label">Chọn ngân hàng liên kết</label>
+                            <select class="form-input">
+                                <option>Vietcombank</option>
+                                <option>Techcombank</option>
+                                <option>MB Bank</option>
+                            </select>
+                        </div>
+                        <p style="font-size: 0.875rem; color: var(--text-muted);">Chúng tôi sẽ chuyển hướng bạn đến trang ngân hàng để xác nhận ủy quyền thanh toán lần đầu.</p>
+                    </div>
+                </div>
+
+                <!-- 3. PayPal -->
+                <div class="radio-card block">
+                    <label class="flex items-center gap-4" style="cursor: pointer; margin: -16px; padding: 16px; display: flex; width: calc(100% + 32px);">
+                        <input type="radio" name="payment_method" value="paypal" style="width: 20px; height: 20px; accent-color: var(--primary);">
+                        <i class="ph ph-paypal-logo" style="font-size: 1.5rem; color: #00457C;"></i>
+                        <span style="font-weight: 600;">PayPal</span>
+                    </label>
+                    <div class="payment-details">
+                        <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 12px;">Bạn sẽ được chuyển hướng sang PayPal để hoàn tất thanh toán.</p>
+                        <img src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_111x69.jpg" alt="PayPal" style="height: 30px; opacity: 0.8;">
+                    </div>
+                </div>
+
+                <!-- 4. BNPL -->
+                <div class="radio-card block">
+                    <label class="flex justify-between items-center" style="cursor: pointer; margin: -16px; padding: 16px; display: flex; width: calc(100% + 32px);">
+                        <div class="flex items-center gap-4">
+                            <input type="radio" name="payment_method" value="bnpl" style="width: 20px; height: 20px; accent-color: var(--primary);">
+                            <i class="ph ph-shopping-bag" style="font-size: 1.5rem; color: #F59E0B;"></i>
+                            <span style="font-weight: 600;">Mua trước trả sau (SPayLater)</span>
+                        </div>
+                        <span style="background: #FEF3C7; color: #D97706; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">TRẢ TRƯỚC 0Đ</span>
+                    </label>
+                    <div class="payment-details">
+                        <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 12px;">Chia nhỏ thanh toán thành 3 kỳ. Kỳ đầu tiên: <strong style="color: var(--text-dark);">0đ</strong></p>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-8">
+                    <button type="button" class="btn btn-outline w-1/3" style="padding: 16px; font-size: 1rem;" onclick="prevStep(1)">Quay lại</button>
+                    <button type="button" class="btn btn-primary w-2/3" style="padding: 16px; font-size: 1.125rem;" onclick="processPayment()">Thanh toán ngay</button>
+                </div>
+            </div>
+
+            <!-- ===================== STEP 3: PROCESSING ===================== -->
+            <div id="step-3" class="wizard-step" style="text-align: center; padding: 60px 20px;">
+                <div class="spinner" style="width: 50px; height: 50px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 24px;"></div>
+                <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 8px;" id="processing-title">Đang xử lý thanh toán</h2>
+                <p style="color: var(--text-muted);" id="processing-desc">Vui lòng không đóng cửa sổ này...</p>
+                
+                <style>@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }</style>
             </div>
         </div>
 
-        <!-- Order Summary Checkout -->
+        <!-- ===================== RIGHT SUMMARY ===================== -->
         <div class="cart-summary">
             <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 24px;">Đơn hàng ({{len .CartItems}} sản phẩm)</h2>
             
@@ -143,20 +336,18 @@
                 {{end}}
             </div>
 
-            <!-- Mã khuyến mãi -->
             <div style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px dashed var(--border);">
                 <label style="font-size: 0.875rem; font-weight: 600; display: block; margin-bottom: 8px;">Mã khuyến mãi</label>
                 <div class="flex gap-2">
                     <input type="text" id="promo-code" class="form-input" placeholder="Nhập mã (VD: GIAM50K)" style="flex: 1;">
-                    <button type="button" id="apply-promo" class="btn btn-outline" style="padding: 8px 16px; white-space: nowrap;">Áp dụng</button>
+                    <button type="button" id="apply-promo" class="btn btn-outline" style="padding: 8px 16px;">Áp dụng</button>
                 </div>
                 <div id="promo-message" style="font-size: 0.875rem; margin-top: 8px; display: none;"></div>
             </div>
 
-            <!-- Tính toán chi phí -->
             <div style="margin-bottom: 16px;">
                 <div class="flex justify-between mb-3" style="font-size: 0.875rem; color: var(--text-muted);">
-                    <span>Tạm tính</span>
+                    <span>Tạm tính (Gross)</span>
                     <span id="subtotal-val">{{.Total}}</span>
                 </div>
                 <div class="flex justify-between mb-3" style="font-size: 0.875rem; color: var(--text-muted);">
@@ -164,7 +355,7 @@
                     <span id="shipping-val">30.000đ</span>
                 </div>
                 <div class="flex justify-between mb-3" style="font-size: 0.875rem; color: #10B981; display: none;" id="discount-row">
-                    <span>Giảm giá</span>
+                    <span>Voucher Shop</span>
                     <span id="discount-val">-0đ</span>
                 </div>
             </div>
@@ -173,13 +364,187 @@
                 <span style="font-size: 1.125rem;">Tổng thanh toán</span>
                 <span style="color: var(--primary); font-size: 1.5rem; font-weight: 800;" id="final-total">{{.Total}}</span>
             </div>
+            
+            <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 16px;">
+                Bằng việc tiến hành thanh toán, bạn đồng ý với Điều khoản dịch vụ của ShopeeClone.
+            </p>
+        </div>
+    </div>
+</div>
 
-            <button class="btn btn-primary w-full mt-6" style="padding: 16px; font-size: 1.125rem;">Đặt hàng</button>
+<!-- ===================== 3DS MODAL ===================== -->
+<div class="modal-backdrop" id="modal-3ds">
+    <div class="modal-3ds">
+        <div class="bank-header">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: #1e293b;">Verified by Visa</h3>
+            <p style="font-size: 0.875rem; color: #64748b; margin-top: 4px;">Ngân hàng thương mại cổ phần Ngoại thương</p>
+        </div>
+        <div style="padding: 24px;">
+            <p style="font-size: 0.875rem; margin-bottom: 16px; color: #334155; line-height: 1.5;">Một mã OTP gồm 6 chữ số đã được gửi tới số điện thoại <strong>******889</strong> của bạn. Vui lòng nhập mã để hoàn tất giao dịch.</p>
+            
+            <div class="flex justify-between mb-4" style="background: #f8fafc; padding: 12px; border-radius: 8px; font-size: 0.875rem;">
+                <span style="color: #64748b;">Số tiền:</span>
+                <span style="font-weight: 700; color: var(--primary);" id="otp-amount">0đ</span>
+            </div>
+
+            <div class="form-group mb-6">
+                <input type="text" class="form-input" placeholder="Nhập mã OTP (Mặc định: 123456)" id="otp-input" style="text-align: center; font-size: 1.25rem; letter-spacing: 4px; padding: 12px;">
+            </div>
+
+            <button type="button" class="btn btn-primary w-full" style="padding: 14px;" onclick="verify3DS()">Xác nhận thanh toán</button>
+            <p style="text-align: center; margin-top: 16px; font-size: 0.875rem;">
+                <a href="#" style="color: var(--primary);">Gửi lại mã OTP</a>
+            </p>
         </div>
     </div>
 </div>
 
 <script>
+    // --- STEPPER LOGIC ---
+    function nextStep(step) {
+        document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active'));
+        document.getElementById('step-' + step).classList.add('active');
+        
+        if (step === 2 && typeof startFOMOTimer === 'function' && !timerInterval) {
+            startFOMOTimer();
+        }
+
+        // Update indicators
+        for(let i = 1; i <= 3; i++) {
+            let ind = document.getElementById('indicator-step-' + i);
+            if (i < step) {
+                ind.classList.remove('active');
+                ind.classList.add('completed');
+            } else if (i === step) {
+                ind.classList.add('active');
+                ind.classList.remove('completed');
+            } else {
+                ind.classList.remove('active', 'completed');
+            }
+        }
+    }
+
+    function prevStep(step) {
+        nextStep(step);
+    }
+
+    // --- PAYMENT PROCESSING MOCK ---
+    function processPayment() {
+        // Collect selected method
+        const method = document.querySelector('input[name="payment_method"]:checked').value;
+        
+        // Switch to Step 3 UI
+        nextStep(3);
+        
+        const title = document.getElementById('processing-title');
+        const desc = document.getElementById('processing-desc');
+
+        if (method === 'credit_card') {
+            title.textContent = 'Kết nối cổng thanh toán...';
+            desc.textContent = 'Đang khởi tạo phiên giao dịch 3D Secure';
+            // Show 3DS Modal after 1.5s
+            setTimeout(() => {
+                document.getElementById('modal-3ds').style.display = 'flex';
+                document.getElementById('otp-amount').textContent = document.getElementById('final-total').textContent;
+            }, 1500);
+        } else if (method === 'paypal') {
+            title.textContent = 'Chuyển hướng PayPal';
+            desc.textContent = 'Đang đưa bạn sang trang bảo mật của PayPal...';
+            setTimeout(() => {
+                window.location.href = '/checkout/success'; // mock redirect
+            }, 2500);
+        } else if (method === 'direct_debit') {
+            title.textContent = 'Thiết lập Direct Debit';
+            desc.textContent = 'Đang tạo mandate ủy quyền ngân hàng...';
+            setTimeout(() => {
+                window.location.href = '/checkout/success'; // mock redirect
+            }, 2500);
+        }
+    }
+
+    function verify3DS() {
+        const otp = document.getElementById('otp-input').value;
+        if(otp !== '123456') {
+            alert('Mã OTP không hợp lệ!');
+            return;
+        }
+        document.getElementById('modal-3ds').style.display = 'none';
+        
+        const title = document.getElementById('processing-title');
+        const desc = document.getElementById('processing-desc');
+        title.textContent = 'Xác thực thành công';
+        desc.textContent = 'Đang hoàn tất đơn hàng...';
+        
+        setTimeout(() => {
+            window.location.href = '/checkout/success';
+        }, 1500);
+    }
+
+    // Format CC input & Detect Brand
+    const ccInput = document.getElementById('cc-number');
+    const ccIcon = document.getElementById('cc-icon');
+    const ccBrand = document.getElementById('cc-brand');
+    
+    if (ccInput) {
+        ccInput.addEventListener('input', function (e) {
+            let val = e.target.value.replace(/[^\d]/g, '');
+            e.target.value = val.replace(/(.{4})/g, '$1 ').trim();
+            
+            // Very basic detection
+            if(val.startsWith('4')) {
+                ccIcon.className = 'ph-fill ph-credit-card';
+                ccIcon.style.color = '#1A1F71'; // Visa blue
+                ccBrand.textContent = 'VISA';
+            } else if(val.startsWith('5')) {
+                ccIcon.className = 'ph-fill ph-credit-card';
+                ccIcon.style.color = '#EB001B'; // Mastercard red
+                ccBrand.textContent = 'MASTERCARD';
+            } else if(val.startsWith('3')) {
+                ccIcon.className = 'ph-fill ph-credit-card';
+                ccIcon.style.color = '#0070BA'; // Amex/JCB
+                ccBrand.textContent = 'JCB/AMEX';
+            } else {
+                ccIcon.className = 'ph ph-credit-card';
+                ccIcon.style.color = 'var(--text-muted)';
+                ccBrand.textContent = '';
+            }
+        });
+    }
+
+    // --- FOMO TIMER ---
+    let timerInterval;
+    function startFOMOTimer() {
+        if(timerInterval) clearInterval(timerInterval);
+        let time = 15 * 60; // 15 mins
+        const timerEl = document.getElementById('fomo-timer');
+        if(!timerEl) return;
+        
+        timerInterval = setInterval(() => {
+            time--;
+            if(time <= 0) {
+                clearInterval(timerInterval);
+                timerEl.textContent = "00:00";
+                alert('Rất tiếc! Thời gian giữ giỏ hàng đã hết. Vui lòng tải lại trang.');
+                window.location.reload();
+            } else {
+                let m = Math.floor(time / 60).toString().padStart(2, '0');
+                let s = (time % 60).toString().padStart(2, '0');
+                timerEl.textContent = `${m}:${s}`;
+                
+                // Urgency effect
+                if(time <= 60) {
+                    timerEl.style.color = '#dc2626';
+                    timerEl.style.animation = 'pulse 1s infinite';
+                }
+            }
+        }, 1000);
+    }
+    // Add simple pulse animation if needed
+    const style = document.createElement('style');
+    style.innerHTML = `@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }`;
+    document.head.appendChild(style);
+
+    // --- CART CALCULATIONS ---
     document.addEventListener('DOMContentLoaded', function() {
         const shippingRadios = document.querySelectorAll('input[name="shipping"]');
         const shippingValEl = document.getElementById('shipping-val');
@@ -194,7 +559,6 @@
         let shippingFee = 30000;
         let discount = 0;
 
-        // Extract subtotal from backend template render (e.g., "500.000đ" -> 500000)
         let rawSubtotalText = subtotalEl.textContent;
         let subtotal = parseInt(rawSubtotalText.replace(/[^0-9]/g, '')) || 0;
 
@@ -233,7 +597,7 @@
                 promoMsg.textContent = 'Áp dụng thành công mã giảm 50.000đ!';
                 promoMsg.style.color = '#10B981';
             } else if (code === 'FREESHIP') {
-                discount = shippingFee; // Discount equals shipping fee
+                discount = shippingFee;
                 promoMsg.textContent = 'Áp dụng mã miễn phí vận chuyển!';
                 promoMsg.style.color = '#10B981';
             } else if (code === '') {
@@ -247,7 +611,6 @@
             calculateTotal();
         });
 
-        // Initialize calculation on load
         calculateTotal();
     });
 </script>

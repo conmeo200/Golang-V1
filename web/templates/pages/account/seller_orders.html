@@ -5,58 +5,102 @@
         {{template "sidebar_seller" .}}
 
         <!-- Main Content -->
-        <div class="dashboard-content">
-            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 24px;">Quản lý Đơn hàng</h2>
-            
-            <!-- Filter Bar -->
-            <div class="filter-bar">
-                <div class="filter-tabs" style="background: transparent; padding: 0; box-shadow: none;">
-                    <select class="form-input" style="width: auto; padding: 8px 16px; border-radius: var(--radius-full); font-weight: 500; border: 1px solid var(--border); box-shadow: var(--shadow-sm);">
-                        <option>Tất cả trạng thái</option>
-                        <option>Chờ xác nhận</option>
-                        <option>Chờ lấy hàng</option>
-                        <option>Đang giao</option>
-                        <option>Hoàn thành</option>
-                        <option>Đã hủy</option>
-                    </select>
-                </div>
-                
-                <div class="filter-actions">
-                    <input type="date" class="form-input" style="padding: 8px 16px; border-radius: var(--radius-full); width: auto;">
-                    <div class="filter-search" style="width: 250px;">
-                        <i class="ph ph-magnifying-glass"></i>
-                        <input type="text" placeholder="Tên khách hàng, Mã đơn..." style="width: 100%;">
-                    </div>
+        <div class="dashboard-content" style="background: #f8fafc; min-height: 80vh;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 style="font-size: 1.5rem; font-weight: 700;">Quản lý Đơn hàng (Kanban)</h2>
+                <div class="filter-search" style="width: 300px; background: white; border: 1px solid var(--border); padding: 8px 16px; border-radius: var(--radius-full); display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-sm);">
+                    <i class="ph ph-magnifying-glass" style="color: var(--text-muted);"></i>
+                    <input type="text" placeholder="Tìm tên khách, mã đơn..." style="border: none; outline: none; background: transparent; width: 100%;">
                 </div>
             </div>
+            
+            <!-- Kanban Board -->
+            <div class="flex gap-6 overflow-x-auto pb-4" style="align-items: flex-start;">
+                
+                <!-- Column 1: Chờ xác nhận -->
+                <div style="background: #F1F5F9; border-radius: var(--radius-md); width: 320px; flex-shrink: 0; display: flex; flex-direction: column; max-height: 70vh;">
+                    <div style="padding: 16px; border-bottom: 2px solid #E2E8F0; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+                        <div class="flex items-center gap-2"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F59E0B;"></span> Chờ xác nhận</div>
+                        <span style="background: #E2E8F0; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem;">3</span>
+                    </div>
+                    <div style="padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px;">
+                        <!-- Mock Card -->
+                        <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: grab;">
+                            <div class="flex justify-between items-start mb-2">
+                                <span style="font-weight: 700; color: var(--primary);">#ORD-1029</span>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">10 phút trước</span>
+                            </div>
+                            <div style="font-weight: 500; font-size: 0.875rem; margin-bottom: 8px;">Nguyễn Văn A</div>
+                            <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 12px;">2x Áo thun nam Cotton...</div>
+                            <div class="flex justify-between items-center" style="border-top: 1px dashed var(--border); padding-top: 12px;">
+                                <span style="font-weight: 700;">350.000đ</span>
+                                <button class="btn btn-primary" style="padding: 4px 12px; font-size: 0.75rem;">Chuẩn bị hàng</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-            <!-- Orders Table -->
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Mã Đơn</th>
-                        <th>Khách hàng</th>
-                        <th>Ngày tạo</th>
-                        <th>Tổng tiền</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{range .Orders}}
-                    <tr>
-                        <td style="font-weight: 500; color: var(--primary);">#{{.ID}}</td>
-                        <td>{{.Customer}}</td>
-                        <td>{{.Date}}</td>
-                        <td style="font-weight: 600;">{{.Total}}</td>
-                        <td><span class="status-badge {{if eq .Status "Hoàn thành"}}success{{else}}warning{{end}}">{{.Status}}</span></td>
-                        <td>
-                            <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.875rem;">Chi tiết</button>
-                        </td>
-                    </tr>
-                    {{end}}
-                </tbody>
-            </table>
+                <!-- Column 2: Chờ lấy hàng -->
+                <div style="background: #F1F5F9; border-radius: var(--radius-md); width: 320px; flex-shrink: 0; display: flex; flex-direction: column; max-height: 70vh;">
+                    <div style="padding: 16px; border-bottom: 2px solid #E2E8F0; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+                        <div class="flex items-center gap-2"><span style="width: 10px; height: 10px; border-radius: 50%; background: #3B82F6;"></span> Chờ lấy hàng</div>
+                        <span style="background: #E2E8F0; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem;">1</span>
+                    </div>
+                    <div style="padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px;">
+                        <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: grab;">
+                            <div class="flex justify-between items-start mb-2">
+                                <span style="font-weight: 700; color: var(--primary);">#ORD-1025</span>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">2 giờ trước</span>
+                            </div>
+                            <div style="font-weight: 500; font-size: 0.875rem; margin-bottom: 8px;">Trần Thị B</div>
+                            <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 12px;">1x Giày thể thao...</div>
+                            <div class="flex justify-between items-center" style="border-top: 1px dashed var(--border); padding-top: 12px;">
+                                <span style="font-weight: 700;">1.250.000đ</span>
+                                <button class="btn btn-outline" style="padding: 4px 12px; font-size: 0.75rem;">In Vận Đơn</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 3: Đang giao -->
+                <div style="background: #F1F5F9; border-radius: var(--radius-md); width: 320px; flex-shrink: 0; display: flex; flex-direction: column; max-height: 70vh;">
+                    <div style="padding: 16px; border-bottom: 2px solid #E2E8F0; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+                        <div class="flex items-center gap-2"><span style="width: 10px; height: 10px; border-radius: 50%; background: #8B5CF6;"></span> Đang giao</div>
+                        <span style="background: #E2E8F0; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem;">2</span>
+                    </div>
+                    <div style="padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px;">
+                        <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); opacity: 0.8;">
+                            <div class="flex justify-between items-start mb-2">
+                                <span style="font-weight: 700; color: var(--primary);">#ORD-1011</span>
+                            </div>
+                            <div style="font-weight: 500; font-size: 0.875rem; margin-bottom: 8px;">Lê Văn C</div>
+                            <div class="flex justify-between items-center" style="border-top: 1px dashed var(--border); padding-top: 12px;">
+                                <span style="font-size: 0.75rem; color: #8B5CF6; font-weight: 600;"><i class="ph ph-truck"></i> GHN đang vận chuyển</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 4: Hoàn thành -->
+                <div style="background: #F1F5F9; border-radius: var(--radius-md); width: 320px; flex-shrink: 0; display: flex; flex-direction: column; max-height: 70vh;">
+                    <div style="padding: 16px; border-bottom: 2px solid #E2E8F0; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+                        <div class="flex items-center gap-2"><span style="width: 10px; height: 10px; border-radius: 50%; background: #10B981;"></span> Hoàn thành</div>
+                        <span style="background: #E2E8F0; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem;">28</span>
+                    </div>
+                    <div style="padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px;">
+                        <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); opacity: 0.6;">
+                            <div class="flex justify-between items-start mb-2">
+                                <span style="font-weight: 700; color: var(--primary);">#ORD-0992</span>
+                            </div>
+                            <div style="font-weight: 500; font-size: 0.875rem; margin-bottom: 8px;">Phạm D</div>
+                            <div class="flex justify-between items-center" style="border-top: 1px dashed var(--border); padding-top: 12px;">
+                                <span style="font-size: 0.75rem; color: #10B981; font-weight: 600;"><i class="ph ph-check-circle"></i> Đã thanh toán</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 </div>

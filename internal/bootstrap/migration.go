@@ -46,6 +46,12 @@ func Migrate(db *gorm.DB) error {
 		&model.Cart{},
 		&model.CartItem{},
 		&model.ShippingAddress{},
+		&model.CheckoutSession{},
+		&model.CheckoutSessionItem{},
+		&model.InventoryReservation{},
+		&model.ReleaseJob{},
+		&model.AbandonedNotification{},
+		&model.PaymentMethod{},
 		// Order Items (Order is already registered above)
 		&model.OrderItem{},
 		// Affiliate

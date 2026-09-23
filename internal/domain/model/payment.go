@@ -5,8 +5,8 @@ import (
 )
 
 type Payment struct {
-	UUID    uuid.UUID `gorm:"type:uuid;primaryKey"`
-	OrderID uuid.UUID `gorm:"type:uuid;not null;index"`
+	UUID      uuid.UUID `gorm:"type:uuid;primaryKey"`
+	SessionID uuid.UUID `gorm:"type:uuid;not null;index"`
 
 	Amount   float64 `gorm:"type:numeric(15,2);not null"`
 	Currency string  `gorm:"type:varchar(10);not null"`
@@ -23,6 +23,6 @@ type Payment struct {
 	UpdatedAt int64
 
 	// Relationships
-	Order  Order          `gorm:"foreignKey:OrderID;references:UUID"`
-	Events []PaymentEvent `gorm:"foreignKey:PaymentID"`
+	Session CheckoutSession `gorm:"foreignKey:SessionID;references:ID"`
+	Events  []PaymentEvent  `gorm:"foreignKey:PaymentID"`
 }

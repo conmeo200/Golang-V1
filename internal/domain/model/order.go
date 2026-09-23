@@ -6,6 +6,8 @@ import (
 
 type Order struct {
 	UUID           uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	SessionID      uuid.UUID `gorm:"type:uuid;uniqueIndex"`
+	OrderNumber    string    `gorm:"type:varchar(30);uniqueIndex"`
 	UserID         uuid.UUID `gorm:"type:uuid;not null;index"`
 	ShopID         uuid.UUID `gorm:"type:uuid;not null;index"`
 	TotalAmount    float64   `gorm:"type:numeric(15,2);not null"`
